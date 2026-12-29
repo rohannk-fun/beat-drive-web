@@ -30,6 +30,12 @@ var judgement:Label
 var progress:ProgressBar
 var overlay:Control
 var settings_panel:PanelContainer
+var active_hold:Node3D
+var hold_lane=-1
+var hold_end=0.0
+var active_slide:Node3D
+var slide_end_lane=-1
+var slide_deadline=0.0
 
 func _ready():
 	_make_world()
@@ -168,6 +174,10 @@ func _process(delta):
 	if not running: return
 	elapsed=float(music.call("get_playback_time")) if music!=null and music.has_method("get_playback_time") else elapsed+delta
 	_spawn_window()
+	if is_instance_valid(active_hold) and elapsed>=hold_end:
+		_complete_hold()
+	if is_instance_valid(active_slide) and elapsed>slide_deadline:
+		_miss(active_slide)
 	for n in notes.duplicate():
 		if not is_instance_valid(n):
 			notes.erase(n)
@@ -176,7 +186,7 @@ func _process(delta):
 		var p=clampf(1-(float(d.time)-elapsed)/TRAVEL,0,1.12)
 		n.position.z=lerpf(SPAWN_Z,HIT_Z,p)
 		n.scale=Vector3.ONE*lerpf(0.55,1,p)
-		if elapsed>float(d.time)+0.17 and not n.get_meta("judged",false): _miss(n)
+		if n!=active_hold and n!=active_slide and elapsed>float(d.time)+0.17 and not n.get_meta("judged",false): _miss(n)
 	hud.text="SCORE  %08d     ACC  %05.1f%%" % [score,_accuracy()]
 	combo_label.text="%d  COMBO" % combo if combo>0 else ""
 	progress.value=elapsed/duration*100
@@ -196,7 +206,7 @@ func _generate_chart():
 		if holds_on and r>0.83: kind="hold"
 		elif slides_on and r>0.69: kind="slide"
 		var end_lane=(lane+1)%lanes
-		chart.append({"time":t,"lane":lane,"kind":kind,"duration":(120.0/bpm if kind=="hold" else 0.0),"end_lane":end_lane,"spawned":false})
+		chart.append({"time":t,"lane":lane,"kind":kind,"duration":(120.0/bpm if kind=="hold" else (0.55 if kind=="slide" else 0.0)),"end_lane":end_lane,"spawned":false})
 		last=lane
 		t+=60.0/bpm*(0.5 if rng.randf()>0.72 else 1.0)
 
@@ -232,17 +242,31 @@ func _spawn_note(d:Dictionary):
 
 func _input(event):
 	if not running: return
-	if event is InputEventKey and event.pressed and not event.echo:
+	if event is InputEventKey:
 		var k=-1
 		if event.keycode in [KEY_A,KEY_LEFT]: k=0
 		elif event.keycode in [KEY_S,KEY_DOWN]: k=1
 		elif event.keycode in [KEY_D,KEY_UP]: k=2
 		elif event.keycode in [KEY_F,KEY_RIGHT]: k=3
-		if k>=0: _hit(mini(k,lanes-1))
-	if event is InputEventScreenTouch and event.pressed: _hit(clampi(int(event.position.x/720*lanes),0,lanes-1))
-	if event is InputEventMouseButton and event.pressed: _hit(clampi(int(event.position.x/720*lanes),0,lanes-1))
+		if event.pressed and not event.echo and k>=0:
+			if is_instance_valid(active_slide): _slide_to_lane(mini(k,lanes-1))
+			else: _hit(mini(k,lanes-1))
+		elif not event.pressed and is_instance_valid(active_hold) and k==hold_lane:
+			_release_hold()
+	if event is InputEventScreenTouch:
+		var lane=clampi(int(event.position.x/720*lanes),0,lanes-1)
+		if event.pressed:
+			if is_instance_valid(active_slide): _slide_to_lane(lane)
+			else: _hit(lane)
+		elif is_instance_valid(active_hold):
+			_release_hold()
+	if event is InputEventScreenDrag:
+		_slide_to_lane(clampi(int(event.position.x/720*lanes),0,lanes-1))
+	if event is InputEventMouseButton and event.pressed:
+		_hit(clampi(int(event.position.x/720*lanes),0,lanes-1))
 
 func _hit(lane:int):
+	if is_instance_valid(active_hold) or is_instance_valid(active_slide): return
 	var target:Node3D=null
 	var best=999.0
 	for n in notes:
@@ -254,18 +278,64 @@ func _hit(lane:int):
 	if target==null: _feedback("EMPTY",Color(0.6,0.6,0.8)); return
 	var q=1.0 if best<0.055 else (0.85 if best<0.11 else (0.55 if best<0.17 else 0.0))
 	if q<=0: return
-	target.set_meta("judged",true)
-	var kind=str(target.get_meta("data").kind)
-	_feedback("SLIDE" if kind=="slide" else ("PERFECT" if q==1 else ("GREAT" if q>0.8 else "GOOD")),Color(0.3,1,0.9))
+	var data:Dictionary=target.get_meta("data")
+	if data.kind=="hold":
+		active_hold=target
+		hold_lane=lane
+		hold_end=float(data.time)+float(data.duration)
+		_feedback("HOLD",Color(0.3,1,0.9))
+		return
+	if data.kind=="slide":
+		active_slide=target
+		slide_end_lane=int(data.end_lane)
+		slide_deadline=float(data.time)+float(data.duration)
+		_feedback("SLIDE →",Color(1,0.55,0.9))
+		return
+	_award(target,q,"PERFECT" if q==1 else ("GREAT" if q>0.8 else "GOOD"))
+
+func _slide_to_lane(lane:int):
+	if not is_instance_valid(active_slide): return
+	if lane==slide_end_lane:
+		var n=active_slide
+		active_slide=null
+		_award(n,1.0,"SLIDE!")
+
+func _release_hold():
+	if not is_instance_valid(active_hold): return
+	var n=active_hold
+	active_hold=null
+	hold_lane=-1
+	if elapsed<hold_end-0.08:
+		_miss(n)
+	else:
+		_award(n,1.0,"HOLD!")
+
+func _complete_hold():
+	if not is_instance_valid(active_hold): return
+	var n=active_hold
+	active_hold=null
+	hold_lane=-1
+	_award(n,1.0,"HOLD!")
+
+func _award(n:Node3D,q:float,label:String):
+	n.set_meta("judged",true)
 	score+=int(1000*q)+combo*5
 	combo+=1
 	max_combo=maxi(max_combo,combo)
 	judged+=1
 	accuracy_total+=q*100
+	_feedback(label,Color(0.3,1,0.9))
+	var lane=int(n.get_meta("data").lane)
 	_hit_fx(lane)
-	_remove(target)
+	_remove(n)
 
 func _miss(n):
+	if n==active_hold:
+		active_hold=null
+		hold_lane=-1
+	if n==active_slide:
+		active_slide=null
+		slide_end_lane=-1
 	combo=0
 	judged+=1
 	_remove(n)
@@ -322,6 +392,10 @@ func _start():
 	if music!=null and music.has_method("play"): music.call("play")
 
 func _clear():
+	active_hold=null
+	active_slide=null
+	hold_lane=-1
+	slide_end_lane=-1
 	for n in notes:
 		if is_instance_valid(n): n.queue_free()
 	notes.clear()
