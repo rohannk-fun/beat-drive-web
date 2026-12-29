@@ -12,6 +12,95 @@
 #ytDock{display:none;position:absolute;right:12px;bottom:12px;z-index:9;width:200px;height:200px;flex:0 0 200px;margin:0 auto 10px;border:1px solid #ff4b78;border-radius:7px;overflow:hidden;background:#090a12;box-shadow:0 0 20px #ff315b22}
 #ytPlayer{width:200px;height:200px}#game #ytDock{position:relative;right:auto;bottom:auto;z-index:1;margin:0 auto 8px}
 #stage{border:1px solid #644477;background:linear-gradient(#301b53,#100e28);box-shadow:0 0 28px #a84dff18}
+
+/* ===== BEAT//DRIVE UI OVERHAUL ===== */
+:root{color-scheme:dark;--ice:#6df7ff;--pink:#ff5cbf;--violet:#a879ff;--ink:#070914;--panel:#101629;--line:#283650}
+html{height:100%;min-height:100%;overflow-x:hidden;overflow-y:auto;background:#070914;scroll-behavior:smooth}
+body{min-height:100%;height:auto;width:100%;margin:0;overflow-x:hidden;overflow-y:auto;background:radial-gradient(ellipse at 50% -12%,#25345d 0%,#11152b 34%,#070914 75%);overscroll-behavior-y:contain}
+.app{width:min(100%,680px);max-width:680px;height:auto;min-height:100svh;min-height:100dvh;margin:0 auto;overflow:visible;position:relative;padding:calc(env(safe-area-inset-top) + 22px) clamp(18px,5vw,34px) calc(env(safe-area-inset-bottom) + 24px);background:linear-gradient(160deg,#10182b99,#080b17e8 55%,#0c1020)}
+.app:before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;opacity:.18;background-image:linear-gradient(#7c8caf12 1px,transparent 1px),linear-gradient(90deg,#7c8caf12 1px,transparent 1px);background-size:34px 34px;mask-image:linear-gradient(to bottom,black,transparent 78%)}
+.app>*{position:relative;z-index:1}
+.top{height:42px}
+.logo{font-size:30px;letter-spacing:-1.8px;text-shadow:0 0 24px #6df7ff33}
+.status{font-size:9px;letter-spacing:1.7px}
+.hero{padding-top:clamp(30px,7vh,72px);position:relative}
+.hero:after{content:"";position:absolute;right:-8%;top:10%;width:45%;height:230px;background:radial-gradient(ellipse,#9e55ff26,transparent 70%);pointer-events:none}
+.eyebrow,.section{font-size:10px;letter-spacing:2.2px}
+h1{font-size:clamp(82px,21vw,132px);line-height:.73;letter-spacing:-4px;margin:24px 0 20px;text-shadow:0 10px 50px #a44cff30}
+.tag{font-size:10px;letter-spacing:2.4px;color:#aab6cc}
+.viz{height:58px;margin-top:22px;justify-content:flex-start;gap:5px;opacity:.9}
+.viz i{width:4px;border-radius:2px;filter:drop-shadow(0 0 5px #6df7ff)}
+.setup{margin-top:34px;padding:22px 18px 18px;border:1px solid #34415c;border-radius:17px;background:linear-gradient(145deg,#151e34ed,#0b1020f2);box-shadow:0 22px 70px #0007,inset 0 1px #ffffff0b}
+.section{margin:5px 0 13px;color:#aab7cc;font-weight:500}
+.section span{color:var(--ice);font-weight:700}
+.tracks{gap:9px}
+.track{height:68px;padding:0 14px;border-radius:10px;background:linear-gradient(110deg,#1a2540,#11192b);border:1px solid #2b3a56;transition:transform .16s,border-color .16s,background .16s;box-shadow:inset 0 1px #ffffff08}
+.track:active{transform:scale(.985)}
+.track.sel{border-color:var(--ice);background:linear-gradient(100deg,#163444,#18243a);box-shadow:inset 3px 0 var(--ice),0 0 24px #54f6ff15}
+.idx{font-size:11px;color:#7487a5;width:36px}
+.info b{font-size:11px;letter-spacing:1.2px}
+.info small,.bpm small{font-size:9px;color:#91a0b8}
+.bpm{font-size:16px;margin-right:14px}
+.dot{width:8px;height:8px;box-shadow:0 0 12px currentColor}
+.yt-entry{gap:8px;margin:10px 0 7px}
+.yt-entry input{height:46px;min-width:0;background:#090f1e;border:1px solid #34435f;border-radius:9px;padding:0 13px;font-size:10px;outline:none}
+.yt-entry input:focus{border-color:var(--ice);box-shadow:0 0 0 3px #6df7ff18}
+.yt-entry button{border-radius:9px;padding:0 16px;font-size:9px;letter-spacing:1.2px;background:linear-gradient(135deg,#ff4c88,#c02d72);box-shadow:0 7px 22px #ff315b26}
+.yt-hint{font-size:8px;line-height:1.6;color:#91a0b8;letter-spacing:.25px}
+.song-results{max-height:190px;gap:7px}
+.song-result{border-radius:8px;padding:8px;background:#0b1222;border-color:#2b3a56}
+.song-result img{width:42px;height:42px;border-radius:5px}
+.song-result b{font-size:9px}.song-result small{font-size:8px}
+.bpm-lookup{margin:10px 0}
+.bpm-lookup button{border-radius:8px;padding:12px;background:#211a39;border-color:#59447e;color:#d9c4ff}
+.yt-state{font-size:8px;line-height:1.5;color:#80f5d0}
+.lanes{gap:9px}
+.lanes button{height:58px;border-radius:9px;background:#0b1222;border-color:#34415b;font-size:9px;letter-spacing:.5px;transition:.15s}
+.lanes button b{font-size:29px}
+.lanes button.sel{border-color:var(--ice);background:#12303c;color:var(--ice);box-shadow:0 0 20px #54f6ff16}
+.play{height:62px;margin-top:20px;padding:0 20px;border-radius:10px;background:linear-gradient(105deg,#78fbff,#53dbe9 55%,#a1f7ff);color:#06121b;font-size:11px;letter-spacing:2.1px;box-shadow:0 8px 28px #54f6ff35,inset 0 1px #ffffffa8;transition:transform .16s,filter .16s}
+.play:active{transform:translateY(2px) scale(.99);filter:brightness(.94)}
+.play b{font-size:24px}
+.micro{font-size:8px;line-height:1.6;color:#8593aa;margin-top:15px}
+.foot{font-size:8px;color:#65728b;margin-top:24px;padding:0 2px}
+#ytDock{border-radius:9px}
+#game{display:none;position:fixed;inset:0;z-index:50;width:100%;max-width:none;height:100vh;height:100svh;height:100dvh;min-height:0;margin:0;overflow:hidden;padding:calc(env(safe-area-inset-top) + 9px) clamp(10px,2.5vw,22px) calc(env(safe-area-inset-bottom) + 8px);background:radial-gradient(ellipse at 50% 0%,#30234c,#0b1020 48%,#050711 100%);flex-direction:column}
+#game:before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.12;background-image:linear-gradient(#9ab0ff12 1px,transparent 1px),linear-gradient(90deg,#9ab0ff12 1px,transparent 1px);background-size:28px 28px}
+#game>*{position:relative;z-index:1}
+.ghead{height:44px;flex:0 0 44px;gap:11px}
+.pause{width:40px;height:40px;border-radius:10px;background:#17233a;border-color:#354663;font-size:15px}
+.now b{font-size:11px;letter-spacing:1.3px}.now small{font-size:9px}
+.live{font-size:9px}
+.scores{padding:clamp(8px,2vh,18px) 6px 10px;flex:0 0 auto}
+.scores small{font-size:9px;letter-spacing:1.4px}
+.scores strong{font-size:clamp(29px,7vw,40px)}
+.scores .mid strong{font-size:clamp(36px,9vw,48px);text-shadow:0 0 22px #54f6ff44}
+.scores .right strong{font-size:clamp(23px,6vw,30px)}
+#stage{position:relative;flex:1 1 0;min-height:0;width:100%;border:1px solid #8b5cb1;border-radius:14px;overflow:hidden;background:#100d27;box-shadow:0 0 36px #a84dff20,inset 0 0 35px #0008}
+#board{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.gfoot{height:35px;flex:0 0 35px;gap:10px;font-size:8px}
+.bar{height:4px;background:#27324a}
+.bar i{background:linear-gradient(90deg,#6df7ff,#d58bff);box-shadow:0 0 10px #6df7ff}
+#game #ytDock{position:absolute;right:8px;bottom:43px;z-index:5;width:120px;height:68px;margin:0;border-radius:8px;opacity:.16;overflow:hidden;pointer-events:none}
+#game #ytPlayer{width:200px;height:200px;transform:scale(.6);transform-origin:top left}
+#overlay{position:fixed;z-index:80;inset:0;background:#050711df;backdrop-filter:blur(18px);padding:26px}
+.pausecard{max-width:440px;margin:auto;padding:28px;border:1px solid #40506d;border-radius:18px;background:linear-gradient(145deg,#18223a,#0b1020);box-shadow:0 25px 90px #0009}
+.pausecard h2{font-size:clamp(64px,16vw,90px);letter-spacing:-2px}
+.linkbtn{font-size:10px}
+#results{position:fixed;z-index:60;inset:0;width:100%;height:100vh;height:100svh;height:100dvh;min-height:0;overflow-y:auto;padding:calc(env(safe-area-inset-top) + 20px) clamp(20px,5vw,34px) calc(env(safe-area-inset-bottom) + 22px);background:radial-gradient(ellipse at 50% 15%,#30234c,#0b1020 58%,#050711);display:none}
+#results .top{flex:0 0 42px}
+.rcontent{width:100%;max-width:480px;margin:auto}
+.rcontent h1{font-size:clamp(70px,18vw,104px);letter-spacing:-3px}
+.final{border-color:#384660}
+.final strong{font-size:clamp(48px,12vw,64px)}
+.ring{width:140px;height:140px;border-color:var(--ice);box-shadow:0 0 40px #54f6ff22,inset 0 0 32px #54f6ff12}
+.stats{border-color:#34415b;background:#34415b}
+.stats div{background:#111a2d;padding:14px 5px}
+.stats b{font-size:26px}
+@media(max-width:390px){.setup{padding:18px 13px}.hero{padding-top:28px}h1{font-size:clamp(76px,20vw,90px)}.track{height:62px}.yt-entry input{font-size:9px}.yt-entry button{padding:0 11px}}
+@media(max-height:740px){.hero{padding-top:22px}.hero h1{font-size:clamp(70px,16vh,104px)}.viz{height:38px;margin-top:12px}.setup{margin-top:22px}.app{padding-bottom:24px}}
+@media(orientation:landscape) and (max-height:520px){#game{padding-top:calc(env(safe-area-inset-top) + 5px)}.scores{padding:3px 5px}.scores strong{font-size:25px}#stage{border-radius:8px}.ghead{height:34px;flex-basis:34px}.pause{height:32px;width:36px}.gfoot{height:26px;flex-basis:26px}}
+
 </style></head><body><main class="app" id="home"><header class="top"><span class="logo">B<span class="cyan">//</span>D</span><span class="status"><i></i>SYSTEM ONLINE</span></header><section class="hero"><div class="eyebrow">RHYTHM ENGINE / 001</div><h1>BEAT<span class="cyan">//</span><br>DRIVE</h1><p class="tag">FIND THE PULSE. OWN THE NIGHT.</p><div class="viz" id="viz"></div></section><section class="setup"><div class="section"><span>01</span>SELECT YOUR TRACK</div><div class="tracks" id="tracks"></div><div class="section" style="margin-top:14px"><span>02</span>YOUTUBE MUSIC</div><div class="yt-entry"><input id="songSearch" placeholder="Search song title or artist"><button id="searchSongs">SEARCH</button></div><div id="songResults" class="song-results"></div><div class="yt-hint">Search the music catalog, select the exact recording, then find its BPM and matching YouTube videos.</div><div class="yt-entry"><input id="ytUrl" placeholder="YouTube video link or ID"><button id="loadYT">LOAD</button></div><div class="yt-entry"><input id="ytBpm" type="number" min="60" max="220" value="124" aria-label="Song BPM" placeholder="BPM"><span class="yt-hint" style="align-self:center">Set song BPM for note timing</span></div><div class="yt-state" id="ytState"></div><div class="bpm-lookup"><button id="lookupBpm">FIND BPM FROM SONG TITLE ↗</button></div><div class="yt-hint">Looks up the YouTube track title and artist in GetSongBPM. Enter the listed BPM above.</div><div class="yt-state" id="chartState">BPM charting · no audio upload required.</div><div id="ytDock"><div id="ytPlayer"></div></div><div class="section" style="margin-top:18px"><span>02</span>LANE CONFIGURATION</div><div class="lanes" id="lanes"><button data-n="2"><b>2</b>LANES</button><button data-n="3"><b>3</b>LANES</button><button class="sel" data-n="4"><b>4</b>LANES</button></div><button class="play" id="start"><span>INITIALIZE RUN</span><b>↗</b></button><p class="micro">HEADPHONES RECOMMENDED · TAP OR USE A S K L</p></section><footer class="foot"><span>BD-OS / WEB BUILD 1.0</span><span>NO LIMITS. JUST TIMING.</span></footer>
 <section id="game"><div class="ghead"><button class="pause" id="pause">Ⅱ</button><div class="now"><b id="trackname"></b><small id="trackmeta"></small></div><span class="live"><i></i>LIVE</span></div><div class="scores"><div><small>SCORE</small><strong id="score">0</strong></div><div class="mid"><strong id="combo">0</strong><small>COMBO</small></div><div class="right"><small>ACCURACY</small><strong id="acc">100.0%</strong></div></div><div id="stage"><canvas id="board"></canvas></div><div class="gfoot"><span>SYNC LOCKED</span><div class="bar"><i id="progress"></i></div><span id="clock">00s</span></div></section>
 <div id="overlay"><div class="pausecard"><div class="eyebrow">RUN SUSPENDED</div><h2>PAUSED<span class="cyan">.</span></h2><button class="play" id="resume"><span>RESUME RUN</span><b>▶</b></button><button class="linkbtn" id="abort">ABORT RUN</button></div></div>
